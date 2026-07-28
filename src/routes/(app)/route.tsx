@@ -1,10 +1,10 @@
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
-import AppSidebar, { type SidebarUser } from "@/components/app-sidebar";
+import AppSidebar from "@/components/app-sidebar";
 import { MobileFloatingNav } from "@/components/mobile-floating-nav";
 import { SIDEBAR_COOKIE_NAME, SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import type { FeatureKey, ModuleKey } from "@/config/navigation";
 import { ensureSession, isAuthenticated, logout } from "@/lib/api/auth";
+import { sessionContextQuery } from "@/lib/api/session";
 
 export const Route = createFileRoute("/(app)")({
   beforeLoad: async ({ location }) => {
@@ -20,16 +20,11 @@ export const Route = createFileRoute("/(app)")({
       throw redirect({ to: "/login", search: { redirect: directPath } });
     }
   },
+  // Runs after the guard, so it always has a token. `ensureQueryData` serves the
+  // cache on later navigations — this only hits the network once per staleTime.
+  loader: ({ context }) => context.queryClient.ensureQueryData(sessionContextQuery()),
   component: AppLayout,
 });
-
-// Stand-ins for whatever your auth/context endpoint returns. Swap these for real
-// data — a route `loader`, a react-query call, or a context provider.
-const currentUser: SidebarUser = { name: "Demo User", email: "demo@example.com" };
-const permissions = ["user.view", "report.view", "settings.view"];
-const enabledModules: ModuleKey[] = ["reports", "admin"];
-// Leave "audit_log" out to see the flag hide its nav entry (dark-launch).
-const features: FeatureKey[] = [];
 
 /**
  * SidebarProvider writes the collapsed/expanded choice to the `sidebar_state`
@@ -47,13 +42,14 @@ function readSidebarDefaultOpen(): boolean {
 }
 
 function AppLayout() {
+  const { user, permissions, enabledModules, features } = Route.useLoaderData();
   // Only seeds the provider's initial state; it owns the value from then on.
   const defaultOpen = readSidebarDefaultOpen();
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar
-        user={currentUser}
+        user={user}
         permissions={permissions}
         enabledModules={enabledModules}
         features={features}

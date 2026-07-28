@@ -1,9 +1,19 @@
-import { Link, Outlet, createRootRoute } from "@tanstack/react-router";
+import type { QueryClient } from "@tanstack/react-query";
+import { Link, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-export const Route = createRootRoute({
+/**
+ * Handed to every route's `beforeLoad`/`loader` from `main.tsx`. Passing the
+ * QueryClient through router context — rather than importing the singleton
+ * inside loaders — keeps loaders free of module-level state.
+ */
+export interface RouterContext {
+  queryClient: QueryClient;
+}
+
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
   notFoundComponent: NotFound,
 });

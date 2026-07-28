@@ -37,7 +37,7 @@ function skipsRefresh(path: string): boolean {
 
 let refreshPromise: Promise<boolean> | null = null;
 
-async function performRefresh(): Promise<boolean> {
+async function performRefresh(attempt = 0): Promise<boolean> {
   try {
     const res = await fetch(endpoint(AUTH_ENDPOINTS.refresh), {
       method: "POST",
@@ -58,8 +58,14 @@ async function performRefresh(): Promise<boolean> {
     setAccessToken(token);
     return true;
   } catch {
-    // Transport failure — indistinguishable from "no session" as far as the
-    // caller is concerned, and retrying is the caller's business.
+    // Transport failure, not a rejected token. One retry, because a momentary
+    // blip during boot would otherwise sign the user out of a session that is
+    // perfectly valid. A rejected token returns above and is never retried.
+    if (attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return performRefresh(attempt + 1);
+    }
+
     return false;
   }
 }
