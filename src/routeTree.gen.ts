@@ -8,70 +8,234 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { Route as rootRouteImport } from "./routes/__root"
-import { Route as IndexRouteImport } from "./routes/index"
-import { Route as AboutRouteImport } from "./routes/about"
+import { Route as rootRouteImport } from "./routes/__root";
+import { Route as appRouteRouteImport } from "./routes/(app)/route";
+import { Route as authRouteRouteImport } from "./routes/(auth)/route";
+import { Route as appIndexRouteImport } from "./routes/(app)/index";
+import { Route as appAboutRouteImport } from "./routes/(app)/about";
+import { Route as appDashboardRouteImport } from "./routes/(app)/dashboard";
+import { Route as appSettingsRouteImport } from "./routes/(app)/settings";
+import { Route as authForgotPasswordRouteImport } from "./routes/(auth)/forgot-password";
+import { Route as authLoginRouteImport } from "./routes/(auth)/login";
+import { Route as authRegisterRouteImport } from "./routes/(auth)/register";
 
-const IndexRoute = IndexRouteImport.update({
+const appRouteRoute = appRouteRouteImport.update({
+  id: "/(app)",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const authRouteRoute = authRouteRouteImport.update({
+  id: "/(auth)",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const appIndexRoute = appIndexRouteImport.update({
   id: "/",
   path: "/",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AboutRoute = AboutRouteImport.update({
+  getParentRoute: () => appRouteRoute,
+} as any);
+const appAboutRoute = appAboutRouteImport.update({
   id: "/about",
   path: "/about",
-  getParentRoute: () => rootRouteImport,
-} as any)
+  getParentRoute: () => appRouteRoute,
+} as any);
+const appDashboardRoute = appDashboardRouteImport.update({
+  id: "/dashboard",
+  path: "/dashboard",
+  getParentRoute: () => appRouteRoute,
+} as any);
+const appSettingsRoute = appSettingsRouteImport.update({
+  id: "/settings",
+  path: "/settings",
+  getParentRoute: () => appRouteRoute,
+} as any);
+const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
+  id: "/forgot-password",
+  path: "/forgot-password",
+  getParentRoute: () => authRouteRoute,
+} as any);
+const authLoginRoute = authLoginRouteImport.update({
+  id: "/login",
+  path: "/login",
+  getParentRoute: () => authRouteRoute,
+} as any);
+const authRegisterRoute = authRegisterRouteImport.update({
+  id: "/register",
+  path: "/register",
+  getParentRoute: () => authRouteRoute,
+} as any);
 
 export interface FileRoutesByFullPath {
-  "/": typeof IndexRoute
-  "/about": typeof AboutRoute
+  "/about": typeof appAboutRoute;
+  "/dashboard": typeof appDashboardRoute;
+  "/settings": typeof appSettingsRoute;
+  "/forgot-password": typeof authForgotPasswordRoute;
+  "/login": typeof authLoginRoute;
+  "/register": typeof authRegisterRoute;
+  "/": typeof appIndexRoute;
 }
 export interface FileRoutesByTo {
-  "/": typeof IndexRoute
-  "/about": typeof AboutRoute
+  "/about": typeof appAboutRoute;
+  "/dashboard": typeof appDashboardRoute;
+  "/settings": typeof appSettingsRoute;
+  "/forgot-password": typeof authForgotPasswordRoute;
+  "/login": typeof authLoginRoute;
+  "/register": typeof authRegisterRoute;
+  "/": typeof appIndexRoute;
 }
 export interface FileRoutesById {
-  __root__: typeof rootRouteImport
-  "/": typeof IndexRoute
-  "/about": typeof AboutRoute
+  __root__: typeof rootRouteImport;
+  "/(app)": typeof appRouteRouteWithChildren;
+  "/(auth)": typeof authRouteRouteWithChildren;
+  "/(app)/about": typeof appAboutRoute;
+  "/(app)/dashboard": typeof appDashboardRoute;
+  "/(app)/settings": typeof appSettingsRoute;
+  "/(auth)/forgot-password": typeof authForgotPasswordRoute;
+  "/(auth)/login": typeof authLoginRoute;
+  "/(auth)/register": typeof authRegisterRoute;
+  "/(app)/": typeof appIndexRoute;
 }
 export interface FileRouteTypes {
-  fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: "/" | "/about"
-  fileRoutesByTo: FileRoutesByTo
-  to: "/" | "/about"
-  id: "__root__" | "/" | "/about"
-  fileRoutesById: FileRoutesById
+  fileRoutesByFullPath: FileRoutesByFullPath;
+  fullPaths:
+    | "/about"
+    | "/dashboard"
+    | "/settings"
+    | "/forgot-password"
+    | "/login"
+    | "/register"
+    | "/";
+  fileRoutesByTo: FileRoutesByTo;
+  to:
+    | "/about"
+    | "/dashboard"
+    | "/settings"
+    | "/forgot-password"
+    | "/login"
+    | "/register"
+    | "/";
+  id:
+    | "__root__"
+    | "/(app)"
+    | "/(auth)"
+    | "/(app)/about"
+    | "/(app)/dashboard"
+    | "/(app)/settings"
+    | "/(auth)/forgot-password"
+    | "/(auth)/login"
+    | "/(auth)/register"
+    | "/(app)/";
+  fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AboutRoute: typeof AboutRoute
+  appRouteRoute: typeof appRouteRouteWithChildren;
+  authRouteRoute: typeof authRouteRouteWithChildren;
 }
 
 declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    "/": {
-      id: "/"
-      path: "/"
-      fullPath: "/"
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/about": {
-      id: "/about"
-      path: "/about"
-      fullPath: "/about"
-      preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
+    "/(app)": {
+      id: "/(app)";
+      path: "";
+      fullPath: "";
+      preLoaderRoute: typeof appRouteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/(auth)": {
+      id: "/(auth)";
+      path: "";
+      fullPath: "";
+      preLoaderRoute: typeof authRouteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/(app)/": {
+      id: "/(app)/";
+      path: "/";
+      fullPath: "/";
+      preLoaderRoute: typeof appIndexRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
+    "/(app)/about": {
+      id: "/(app)/about";
+      path: "/about";
+      fullPath: "/about";
+      preLoaderRoute: typeof appAboutRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
+    "/(app)/dashboard": {
+      id: "/(app)/dashboard";
+      path: "/dashboard";
+      fullPath: "/dashboard";
+      preLoaderRoute: typeof appDashboardRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
+    "/(app)/settings": {
+      id: "/(app)/settings";
+      path: "/settings";
+      fullPath: "/settings";
+      preLoaderRoute: typeof appSettingsRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
+    "/(auth)/forgot-password": {
+      id: "/(auth)/forgot-password";
+      path: "/forgot-password";
+      fullPath: "/forgot-password";
+      preLoaderRoute: typeof authForgotPasswordRouteImport;
+      parentRoute: typeof authRouteRoute;
+    };
+    "/(auth)/login": {
+      id: "/(auth)/login";
+      path: "/login";
+      fullPath: "/login";
+      preLoaderRoute: typeof authLoginRouteImport;
+      parentRoute: typeof authRouteRoute;
+    };
+    "/(auth)/register": {
+      id: "/(auth)/register";
+      path: "/register";
+      fullPath: "/register";
+      preLoaderRoute: typeof authRegisterRouteImport;
+      parentRoute: typeof authRouteRoute;
+    };
   }
 }
 
-const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AboutRoute: AboutRoute,
+interface appRouteRouteChildren {
+  appAboutRoute: typeof appAboutRoute;
+  appDashboardRoute: typeof appDashboardRoute;
+  appSettingsRoute: typeof appSettingsRoute;
+  appIndexRoute: typeof appIndexRoute;
 }
+
+const appRouteRouteChildren: appRouteRouteChildren = {
+  appAboutRoute: appAboutRoute,
+  appDashboardRoute: appDashboardRoute,
+  appSettingsRoute: appSettingsRoute,
+  appIndexRoute: appIndexRoute,
+};
+
+const appRouteRouteWithChildren = appRouteRoute._addFileChildren(
+  appRouteRouteChildren,
+);
+
+interface authRouteRouteChildren {
+  authForgotPasswordRoute: typeof authForgotPasswordRoute;
+  authLoginRoute: typeof authLoginRoute;
+  authRegisterRoute: typeof authRegisterRoute;
+}
+
+const authRouteRouteChildren: authRouteRouteChildren = {
+  authForgotPasswordRoute: authForgotPasswordRoute,
+  authLoginRoute: authLoginRoute,
+  authRegisterRoute: authRegisterRoute,
+};
+
+const authRouteRouteWithChildren = authRouteRoute._addFileChildren(
+  authRouteRouteChildren,
+);
+
+const rootRouteChildren: RootRouteChildren = {
+  appRouteRoute: appRouteRouteWithChildren,
+  authRouteRoute: authRouteRouteWithChildren,
+};
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
-  ._addFileTypes<FileRouteTypes>()
+  ._addFileTypes<FileRouteTypes>();

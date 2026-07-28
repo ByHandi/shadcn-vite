@@ -1,51 +1,38 @@
 import { Link, Outlet, createRootRoute } from "@tanstack/react-router";
 
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 export const Route = createRootRoute({
   component: RootLayout,
   notFoundComponent: NotFound,
 });
 
+/**
+ * Global shell — app-wide concerns only, no visual chrome. Per-section layout
+ * lives in the route groups: `(app)/route.tsx` renders the sidebar, and
+ * `(auth)/route.tsx` centres the sign-in forms.
+ *
+ * `TooltipProvider` is required here because `ui/sidebar.tsx` renders a bare
+ * `Tooltip` for its `tooltip` prop without providing the context itself, and
+ * Radix throws without a provider ancestor.
+ */
 function RootLayout() {
   return (
-    <div className="flex min-h-svh flex-col">
-      <header className="border-b">
-        <nav className="flex gap-4 p-4 text-sm">
-          <Link
-            to="/"
-            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:font-medium [&.active]:text-foreground"
-            activeOptions={{ exact: true }}
-          >
-            Home
-          </Link>
-
-          <Link
-            to="/about"
-            className="text-muted-foreground transition-colors hover:text-foreground [&.active]:font-medium [&.active]:text-foreground"
-          >
-            About
-          </Link>
-        </nav>
-      </header>
-
-      <main className="flex-1">
-        <Outlet />
-      </main>
-
+    <TooltipProvider>
+      <Outlet />
       <Toaster />
-    </div>
+    </TooltipProvider>
   );
 }
 
 function NotFound() {
   return (
-    <div className="flex flex-col gap-4 p-6 text-sm">
+    <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center text-sm">
       <div>
         <h1 className="font-medium">Page not found</h1>
         <p className="text-muted-foreground">The page you were looking for does not exist.</p>
       </div>
-
       <Link to="/" className="underline underline-offset-4">
         Back to home
       </Link>

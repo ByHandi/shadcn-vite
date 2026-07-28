@@ -13,7 +13,7 @@ export default defineConfig({
       target: "react",
       autoCodeSplitting: true,
       quoteStyle: "double",
-      semicolons: false,
+      semicolons: true,
     }),
     react(),
     tailwindcss(),
