@@ -5,6 +5,8 @@ import { toast } from "sonner";
 
 import InputText from "@/components/form/input-text";
 import { Button } from "@/components/ui/button";
+import { requestPasswordReset } from "@/lib/api/auth";
+import { applyApiError } from "@/lib/form-errors";
 
 export const Route = createFileRoute("/(auth)/forgot-password")({
   component: ForgotPassword,
@@ -14,14 +16,23 @@ interface ForgotPasswordValues {
   email: string;
 }
 
+const FIELDS = ["email"] as const;
+
 function ForgotPassword() {
-  const { control, handleSubmit, formState } = useForm<ForgotPasswordValues>({
+  const { control, handleSubmit, setError, formState, reset } = useForm<ForgotPasswordValues>({
     defaultValues: { email: "" },
   });
 
-  const onSubmit = handleSubmit((values) => {
-    // Replace with a real password-reset call.
-    toast.success("Reset link sent", { description: values.email });
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      await requestPasswordReset(values.email);
+      // Deliberately not "we found that address" — that would let anyone probe
+      // which emails have accounts.
+      toast.success("Reset link sent", { description: `Check ${values.email}.` });
+      reset();
+    } catch (error) {
+      applyApiError(error, setError, FIELDS);
+    }
   });
 
   return (

@@ -1,12 +1,29 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 
 import InputText from "@/components/form/input-text";
 import { Button } from "@/components/ui/button";
+import { login } from "@/lib/api/auth";
+import { applyApiError } from "@/lib/form-errors";
 
 export const Route = createFileRoute("/(auth)/login")({
+  /**
+   * Where the guard wanted to go before it bounced us here. Sanitised at the
+   * boundary: only same-origin absolute paths survive, so a crafted
+   * `?redirect=https://evil.com` (or `//evil.com`) cannot turn the login page
+   * into an open redirect. Returning no key at all — rather than
+   * `{ redirect: undefined }` — keeps `search` optional on links to /login.
+   */
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const target = search.redirect;
+
+    if (typeof target !== "string" || !target.startsWith("/") || target.startsWith("//")) {
+      return {};
+    }
+
+    return { redirect: target };
+  },
   component: Login,
 });
 
@@ -15,14 +32,32 @@ interface LoginValues {
   password: string;
 }
 
+const FIELDS = ["email", "password"] as const;
+
 function Login() {
-  const { control, handleSubmit, formState } = useForm<LoginValues>({
+  const { redirect: redirectTo } = Route.useSearch();
+  const navigate = useNavigate();
+  const router = useRouter();
+
+  const { control, handleSubmit, setError, formState } = useForm<LoginValues>({
     defaultValues: { email: "", password: "" },
   });
 
-  const onSubmit = handleSubmit((values) => {
-    // Replace with a real sign-in call.
-    toast.success("Signed in", { description: values.email });
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      await login(values);
+
+      if (redirectTo) {
+        // `navigate` needs a `to` known at compile time; this target is not, so
+        // go through history. Already sanitised by `validateSearch` above.
+        router.history.push(redirectTo);
+        return;
+      }
+
+      await navigate({ to: "/dashboard" });
+    } catch (error) {
+      applyApiError(error, setError, FIELDS);
+    }
   });
 
   return (

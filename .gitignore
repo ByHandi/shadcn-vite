@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Env — `.env.example` stays tracked as the template
+.env
+.env.*
+!.env.example
+
+# TanStack Router generator cache
+.tanstack
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

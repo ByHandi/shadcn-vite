@@ -1,13 +1,25 @@
-import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
-
-import { toast } from "sonner";
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import AppSidebar, { type SidebarUser } from "@/components/app-sidebar";
 import { MobileFloatingNav } from "@/components/mobile-floating-nav";
 import { SIDEBAR_COOKIE_NAME, SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import type { FeatureKey, ModuleKey } from "@/config/navigation";
+import { ensureSession, isAuthenticated, logout } from "@/lib/api/auth";
 
 export const Route = createFileRoute("/(app)")({
+  beforeLoad: async ({ location }) => {
+    // Waits for the one boot-time refresh, so a reload straight onto a protected
+    // route does not bounce to login before the session is restored.
+    await ensureSession();
+
+    let directPath;
+
+    if (location.href !== "/") directPath = location.href;
+
+    if (!isAuthenticated()) {
+      throw redirect({ to: "/login", search: { redirect: directPath } });
+    }
+  },
   component: AppLayout,
 });
 
@@ -35,7 +47,6 @@ function readSidebarDefaultOpen(): boolean {
 }
 
 function AppLayout() {
-  const navigate = useNavigate();
   // Only seeds the provider's initial state; it owns the value from then on.
   const defaultOpen = readSidebarDefaultOpen();
 
@@ -46,11 +57,7 @@ function AppLayout() {
         permissions={permissions}
         enabledModules={enabledModules}
         features={features}
-        onLogout={async () => {
-          // Replace with a real sign-out call.
-          toast.success("Signed out");
-          await navigate({ to: "/login" });
-        }}
+        onLogout={logout}
       />
 
       <SidebarInset className="pb-20 md:pb-0">

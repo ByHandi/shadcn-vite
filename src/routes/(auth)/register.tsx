@@ -1,10 +1,12 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import InputText from "@/components/form/input-text";
 import { Button } from "@/components/ui/button";
+import { register } from "@/lib/api/auth";
+import { applyApiError } from "@/lib/form-errors";
 
 export const Route = createFileRoute("/(auth)/register")({
   component: Register,
@@ -17,14 +19,33 @@ interface RegisterValues {
   confirmPassword: string;
 }
 
+const FIELDS = ["name", "email", "password", "confirmPassword"] as const;
+
 function Register() {
-  const { control, handleSubmit, formState, getValues } = useForm<RegisterValues>({
+  const navigate = useNavigate();
+
+  const { control, handleSubmit, setError, formState, getValues } = useForm<RegisterValues>({
     defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
   });
 
-  const onSubmit = handleSubmit((values) => {
-    // Replace with a real sign-up call.
-    toast.success("Account created", { description: values.email });
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      const { signedIn } = await register({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+      });
+
+      if (signedIn) {
+        await navigate({ to: "/dashboard" });
+        return;
+      }
+
+      toast.success("Account created", { description: "Sign in to continue." });
+      await navigate({ to: "/login" });
+    } catch (error) {
+      applyApiError(error, setError, FIELDS);
+    }
   });
 
   return (

@@ -1,6 +1,16 @@
-import { Outlet, createFileRoute } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
+
+import { ensureSession, isAuthenticated } from "@/lib/api/auth";
 
 export const Route = createFileRoute("/(auth)")({
+  beforeLoad: async () => {
+    await ensureSession();
+
+    // Already signed in — no reason to show a sign-in form.
+    if (isAuthenticated()) {
+      throw redirect({ to: "/dashboard" });
+    }
+  },
   component: AuthLayout,
 });
 
