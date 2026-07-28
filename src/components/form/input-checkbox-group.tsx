@@ -7,6 +7,7 @@ import {
   type RegisterOptions,
 } from "react-hook-form";
 
+import InputCheckbox from "@/components/form/input-checkbox";
 import {
   FieldDescription,
   FieldError,
@@ -14,7 +15,6 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import InputCheckbox from "@/components/ui/input-checkbox";
 import { cn } from "@/lib/utils";
 
 type InputCheckboxGroupOption = {

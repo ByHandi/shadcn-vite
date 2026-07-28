@@ -3,8 +3,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import InputText from "@/components/form/input-text";
 import { Button } from "@/components/ui/button";
-import InputText from "@/components/ui/input-text";
 
 export const Route = createFileRoute("/(auth)/register")({
   component: Register,

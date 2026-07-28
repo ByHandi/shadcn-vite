@@ -4,10 +4,10 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import AppHeader from "@/components/app-header";
+import InputSwitch from "@/components/form/input-switch";
+import InputText from "@/components/form/input-text";
+import InputTextarea from "@/components/form/input-textarea";
 import { Button } from "@/components/ui/button";
-import InputSwitch from "@/components/ui/input-switch";
-import InputText from "@/components/ui/input-text";
-import InputTextarea from "@/components/ui/input-textarea";
 
 export const Route = createFileRoute("/(app)/settings")({
   component: Settings,
