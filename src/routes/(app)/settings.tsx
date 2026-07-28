@@ -3,11 +3,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import AppHeader from "@/components/app-header";
 import { Button } from "@/components/ui/button";
 import InputSwitch from "@/components/ui/input-switch";
 import InputText from "@/components/ui/input-text";
 import InputTextarea from "@/components/ui/input-textarea";
-import { Separator } from "@/components/ui/separator";
 
 export const Route = createFileRoute("/(app)/settings")({
   component: Settings,
@@ -29,15 +29,10 @@ function Settings() {
   });
 
   return (
-    <div className="flex flex-col gap-6 p-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-heading text-2xl">Settings</h1>
-        <p className="text-sm text-muted-foreground">Manage how your profile appears.</p>
-      </div>
+    <>
+      <AppHeader title="Settings" description="Manage how your profile appears." />
 
-      <Separator />
-
-      <form onSubmit={onSubmit} className="flex max-w-md flex-col gap-4">
+      <form onSubmit={onSubmit} className="flex max-w-md flex-col gap-4 p-4 md:p-6">
         <InputText.WithRHF
           control={control}
           name="displayName"
@@ -67,6 +62,6 @@ function Settings() {
           Save changes
         </Button>
       </form>
-    </div>
+    </>
   );
 }

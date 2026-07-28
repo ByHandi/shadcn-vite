@@ -660,6 +660,9 @@ function SidebarMenuSubButton({
 }
 
 export {
+  // Exported so a client-side layout can seed `defaultOpen` from the cookie this
+  // provider writes on toggle. Upstream reads it on the server instead.
+  SIDEBAR_COOKIE_NAME,
   Sidebar,
   SidebarContent,
   SidebarFooter,

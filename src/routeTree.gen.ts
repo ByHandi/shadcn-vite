@@ -13,8 +13,11 @@ import { Route as appRouteRouteImport } from "./routes/(app)/route";
 import { Route as authRouteRouteImport } from "./routes/(auth)/route";
 import { Route as appIndexRouteImport } from "./routes/(app)/index";
 import { Route as appAboutRouteImport } from "./routes/(app)/about";
+import { Route as appAuditLogRouteImport } from "./routes/(app)/audit-log";
 import { Route as appDashboardRouteImport } from "./routes/(app)/dashboard";
+import { Route as appReportsRouteImport } from "./routes/(app)/reports";
 import { Route as appSettingsRouteImport } from "./routes/(app)/settings";
+import { Route as appUsersRouteImport } from "./routes/(app)/users";
 import { Route as authForgotPasswordRouteImport } from "./routes/(auth)/forgot-password";
 import { Route as authLoginRouteImport } from "./routes/(auth)/login";
 import { Route as authRegisterRouteImport } from "./routes/(auth)/register";
@@ -37,14 +40,29 @@ const appAboutRoute = appAboutRouteImport.update({
   path: "/about",
   getParentRoute: () => appRouteRoute,
 } as any);
+const appAuditLogRoute = appAuditLogRouteImport.update({
+  id: "/audit-log",
+  path: "/audit-log",
+  getParentRoute: () => appRouteRoute,
+} as any);
 const appDashboardRoute = appDashboardRouteImport.update({
   id: "/dashboard",
   path: "/dashboard",
   getParentRoute: () => appRouteRoute,
 } as any);
+const appReportsRoute = appReportsRouteImport.update({
+  id: "/reports",
+  path: "/reports",
+  getParentRoute: () => appRouteRoute,
+} as any);
 const appSettingsRoute = appSettingsRouteImport.update({
   id: "/settings",
   path: "/settings",
+  getParentRoute: () => appRouteRoute,
+} as any);
+const appUsersRoute = appUsersRouteImport.update({
+  id: "/users",
+  path: "/users",
   getParentRoute: () => appRouteRoute,
 } as any);
 const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
@@ -65,8 +83,11 @@ const authRegisterRoute = authRegisterRouteImport.update({
 
 export interface FileRoutesByFullPath {
   "/about": typeof appAboutRoute;
+  "/audit-log": typeof appAuditLogRoute;
   "/dashboard": typeof appDashboardRoute;
+  "/reports": typeof appReportsRoute;
   "/settings": typeof appSettingsRoute;
+  "/users": typeof appUsersRoute;
   "/forgot-password": typeof authForgotPasswordRoute;
   "/login": typeof authLoginRoute;
   "/register": typeof authRegisterRoute;
@@ -74,8 +95,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/about": typeof appAboutRoute;
+  "/audit-log": typeof appAuditLogRoute;
   "/dashboard": typeof appDashboardRoute;
+  "/reports": typeof appReportsRoute;
   "/settings": typeof appSettingsRoute;
+  "/users": typeof appUsersRoute;
   "/forgot-password": typeof authForgotPasswordRoute;
   "/login": typeof authLoginRoute;
   "/register": typeof authRegisterRoute;
@@ -86,8 +110,11 @@ export interface FileRoutesById {
   "/(app)": typeof appRouteRouteWithChildren;
   "/(auth)": typeof authRouteRouteWithChildren;
   "/(app)/about": typeof appAboutRoute;
+  "/(app)/audit-log": typeof appAuditLogRoute;
   "/(app)/dashboard": typeof appDashboardRoute;
+  "/(app)/reports": typeof appReportsRoute;
   "/(app)/settings": typeof appSettingsRoute;
+  "/(app)/users": typeof appUsersRoute;
   "/(auth)/forgot-password": typeof authForgotPasswordRoute;
   "/(auth)/login": typeof authLoginRoute;
   "/(auth)/register": typeof authRegisterRoute;
@@ -97,8 +124,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
   fullPaths:
     | "/about"
+    | "/audit-log"
     | "/dashboard"
+    | "/reports"
     | "/settings"
+    | "/users"
     | "/forgot-password"
     | "/login"
     | "/register"
@@ -106,8 +136,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo;
   to:
     | "/about"
+    | "/audit-log"
     | "/dashboard"
+    | "/reports"
     | "/settings"
+    | "/users"
     | "/forgot-password"
     | "/login"
     | "/register"
@@ -117,8 +150,11 @@ export interface FileRouteTypes {
     | "/(app)"
     | "/(auth)"
     | "/(app)/about"
+    | "/(app)/audit-log"
     | "/(app)/dashboard"
+    | "/(app)/reports"
     | "/(app)/settings"
+    | "/(app)/users"
     | "/(auth)/forgot-password"
     | "/(auth)/login"
     | "/(auth)/register"
@@ -160,6 +196,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof appAboutRouteImport;
       parentRoute: typeof appRouteRoute;
     };
+    "/(app)/audit-log": {
+      id: "/(app)/audit-log";
+      path: "/audit-log";
+      fullPath: "/audit-log";
+      preLoaderRoute: typeof appAuditLogRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
     "/(app)/dashboard": {
       id: "/(app)/dashboard";
       path: "/dashboard";
@@ -167,11 +210,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof appDashboardRouteImport;
       parentRoute: typeof appRouteRoute;
     };
+    "/(app)/reports": {
+      id: "/(app)/reports";
+      path: "/reports";
+      fullPath: "/reports";
+      preLoaderRoute: typeof appReportsRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
     "/(app)/settings": {
       id: "/(app)/settings";
       path: "/settings";
       fullPath: "/settings";
       preLoaderRoute: typeof appSettingsRouteImport;
+      parentRoute: typeof appRouteRoute;
+    };
+    "/(app)/users": {
+      id: "/(app)/users";
+      path: "/users";
+      fullPath: "/users";
+      preLoaderRoute: typeof appUsersRouteImport;
       parentRoute: typeof appRouteRoute;
     };
     "/(auth)/forgot-password": {
@@ -200,15 +257,21 @@ declare module "@tanstack/react-router" {
 
 interface appRouteRouteChildren {
   appAboutRoute: typeof appAboutRoute;
+  appAuditLogRoute: typeof appAuditLogRoute;
   appDashboardRoute: typeof appDashboardRoute;
+  appReportsRoute: typeof appReportsRoute;
   appSettingsRoute: typeof appSettingsRoute;
+  appUsersRoute: typeof appUsersRoute;
   appIndexRoute: typeof appIndexRoute;
 }
 
 const appRouteRouteChildren: appRouteRouteChildren = {
   appAboutRoute: appAboutRoute,
+  appAuditLogRoute: appAuditLogRoute,
   appDashboardRoute: appDashboardRoute,
+  appReportsRoute: appReportsRoute,
   appSettingsRoute: appSettingsRoute,
+  appUsersRoute: appUsersRoute,
   appIndexRoute: appIndexRoute,
 };
 

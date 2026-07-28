@@ -1,77 +1,64 @@
-import { Link, type LinkProps, Outlet, createFileRoute, useLocation } from "@tanstack/react-router";
+import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
 
-import Icon from "@/components/ui/icon";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { toast } from "sonner";
+
+import AppSidebar, { type SidebarUser } from "@/components/app-sidebar";
+import { MobileFloatingNav } from "@/components/mobile-floating-nav";
+import { SIDEBAR_COOKIE_NAME, SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import type { FeatureKey, ModuleKey } from "@/config/navigation";
 
 export const Route = createFileRoute("/(app)")({
   component: AppLayout,
 });
 
-interface NavItem {
-  label: string;
-  to: LinkProps["to"];
-  icon: React.ComponentProps<typeof Icon>["name"];
+// Stand-ins for whatever your auth/context endpoint returns. Swap these for real
+// data — a route `loader`, a react-query call, or a context provider.
+const currentUser: SidebarUser = { name: "Demo User", email: "demo@example.com" };
+const permissions = ["user.view", "report.view", "settings.view"];
+const enabledModules: ModuleKey[] = ["reports", "admin"];
+// Leave "audit_log" out to see the flag hide its nav entry (dark-launch).
+const features: FeatureKey[] = [];
+
+/**
+ * SidebarProvider writes the collapsed/expanded choice to the `sidebar_state`
+ * cookie but never reads it back — upstream expects a server to do that and hand
+ * it in as `defaultOpen`. There is no server here, so read it ourselves.
+ * Absent cookie → open, matching the provider's own default.
+ */
+function readSidebarDefaultOpen(): boolean {
+  const entry = document.cookie
+    .split(";")
+    .map((row) => row.trim())
+    .find((row) => row.startsWith(`${SIDEBAR_COOKIE_NAME}=`));
+
+  return entry?.slice(SIDEBAR_COOKIE_NAME.length + 1) !== "false";
 }
 
-const navItems: NavItem[] = [
-  { label: "Home", to: "/", icon: "house" },
-  { label: "Dashboard", to: "/dashboard", icon: "layout-dashboard" },
-  { label: "Settings", to: "/settings", icon: "settings" },
-  { label: "About", to: "/about", icon: "info" },
-];
-
 function AppLayout() {
-  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  // Only seeds the provider's initial state; it owns the value from then on.
+  const defaultOpen = readSidebarDefaultOpen();
 
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader className="px-4 py-3">
-          <span className="font-heading text-base">shadcn-vite</span>
-        </SidebarHeader>
+    <SidebarProvider defaultOpen={defaultOpen}>
+      <AppSidebar
+        user={currentUser}
+        permissions={permissions}
+        enabledModules={enabledModules}
+        features={features}
+        onLogout={async () => {
+          // Replace with a real sign-out call.
+          toast.success("Signed out");
+          await navigate({ to: "/login" });
+        }}
+      />
 
-        <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {navItems.map((item) => (
-                  <SidebarMenuItem key={item.to}>
-                    <SidebarMenuButton asChild isActive={pathname === item.to} tooltip={item.label}>
-                      <Link to={item.to}>
-                        <Icon name={item.icon} />
-                        <span>{item.label}</span>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        </SidebarContent>
-      </Sidebar>
-
-      <SidebarInset>
-        <header className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
-          <SidebarTrigger />
-          <span className="text-sm text-muted-foreground">Signed in as demo@example.com</span>
-        </header>
-
+      <SidebarInset className="pb-20 md:pb-0">
         <Outlet />
       </SidebarInset>
+
+      {/* The only way to open the sidebar on mobile — the desktop rail is hidden there. */}
+      <MobileFloatingNav />
     </SidebarProvider>
   );
 }
