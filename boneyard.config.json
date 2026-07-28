@@ -1,0 +1,32 @@
+{
+  "out": "./src/bones",
+  "breakpoints": [640, 1024, 1280],
+  "wait": 800,
+  "animate": "shimmer",
+  "color": "oklch(0.965 0.018 230)",
+  "darkColor": "oklch(0.28 0.045 255)",
+  "routes": [
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/",
+    "/dashboard",
+    "/reports",
+    "/users",
+    "/settings",
+    "/about"
+  ],
+  "resolveEnvVars": true,
+  "auth": {
+    "cookies": [
+      {
+        "name": "refresh_token",
+        "value": "env[BONEYARD_REFRESH_TOKEN]",
+        "domain": "localhost",
+        "path": "/",
+        "httpOnly": true,
+        "sameSite": "Lax"
+      }
+    ]
+  }
+}

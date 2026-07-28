@@ -7,7 +7,8 @@ import globals from "globals"
 import tseslint from "typescript-eslint"
 
 export default defineConfig([
-  globalIgnores(["dist", ".tanstack", "src/routeTree.gen.ts"]),
+  // `src/bones` is boneyard's generated output, `routeTree.gen.ts` the router's.
+  globalIgnores(["dist", ".tanstack", "src/routeTree.gen.ts", "src/bones"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

@@ -9,3 +9,6 @@ yarn.lock
 # TanStack Router
 .tanstack/
 src/routeTree.gen.ts
+
+# boneyard — generated skeleton bones + registry
+src/bones/
